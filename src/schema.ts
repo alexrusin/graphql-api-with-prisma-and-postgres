@@ -1,4 +1,6 @@
 import { prisma } from "./lib/prisma";
+import { MyContext } from "./server";
+import { GraphQLError } from "graphql";
 
 const typeDefs = `#graphql
   type User {
@@ -43,8 +45,7 @@ const typeDefs = `#graphql
 
 const resolvers = {
   Query: {
-    feed: (parent: undefined, args: undefined, context: { token?: string }) => {
-    console.log("Token:", context.token);  
+    feed: (parent: undefined, args: undefined) => {  
       return prisma.post.findMany({
         where: { published: true },
       });
@@ -56,7 +57,18 @@ const resolvers = {
     },
   },
   Mutation: {
-    createDraft: (parent: undefined, args: { title: string; content: string; authorEmail: string; }) => {
+    createDraft: (parent: undefined, args: { title: string; content: string; authorEmail: string; }, contextValue: MyContext) => {
+      if (!contextValue.user?.roles.includes("contributor")) {
+        throw new GraphQLError(
+          "You are not authorized to perform this action",
+          {
+            extensions: {
+              code: "UNAUTHORIZED",
+              http: { status: 403 },
+            },
+          },
+        );
+      }
       return prisma.post.create({
         data: {
           title: args.title,
@@ -70,7 +82,18 @@ const resolvers = {
         },
       })
     },
-    publish: (parent: undefined, args: { id: string; }) => {
+    publish: (parent: undefined, args: { id: string; }, contextValue: MyContext) => {
+      if (!contextValue.user?.roles.includes("editor")) {
+        throw new GraphQLError(
+          "You are not authorized to perform this action",
+          {
+            extensions: {
+              code: "UNAUTHORIZED",
+              http: { status: 403 },
+            },
+          },
+        );
+      }
       return prisma.post.update({
         where: { id: Number(args.id) },
         data: {
@@ -101,6 +124,16 @@ const resolvers = {
     },
   },
   Post: {
+    content: (
+      parent: { content: string | null },
+      args: undefined,
+      contextValue: MyContext,
+    ) => {
+      if (!contextValue.user) {
+        return null;
+      }
+      return parent.content;
+    },
     author: (parent: { id: string; }) => {
       return prisma.post
         .findUnique({

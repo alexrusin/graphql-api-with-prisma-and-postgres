@@ -5,9 +5,17 @@ import express from "express";
 import http from "http";
 import cors from "cors";
 import { typeDefs, resolvers } from "./schema";
+import { getAuthUser } from "./services/auth.service";
 
-interface MyContext {
-  token?: string;
+export interface MyContext {
+  user: AuthUserInterface | null;
+}
+
+export interface AuthUserInterface {
+    id: number;
+    email: string;
+    name: string;
+    roles: string[];
 }
 
 // Required logic for integrating with Express
@@ -32,8 +40,12 @@ app.use(
   // expressMiddleware accepts the same arguments:
   // an Apollo Server instance and optional configuration options
   expressMiddleware(server, {
-    context: async ({ req }) => ({ token: req.headers.authorization }),
-  }),
+    context: async ({ req, res }) => {
+    const token = req.headers.authorization || '';
+    const user = await getAuthUser(token);
+    return { user };
+  },
+})
 );
 
 export default httpServer;
