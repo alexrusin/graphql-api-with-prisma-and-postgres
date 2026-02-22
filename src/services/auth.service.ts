@@ -9,7 +9,7 @@ export async function getAuthUser(
   }
 
   // get user id form token. For simplicity we assume the user id is 1;
-  const userId = 1;
+  const userId = 7;
   const user = await prisma.user.findUnique({
     where: { id: userId },
   });

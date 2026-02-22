@@ -4,8 +4,14 @@ import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHt
 import express from "express";
 import http from "http";
 import cors from "cors";
-import { typeDefs, resolvers } from "./schema";
+import { queryResolvers } from "./resolvers/queries";
+import { mutationResolvers } from "./resolvers/mutations";
+import { fieldResolvers } from "./resolvers/fields";
+import type { Resolvers } from "./generated/graphql";
 import { getAuthUser } from "./services/auth.service";
+import { readFileSync } from "fs";
+
+const typeDefs = readFileSync("./src/schema.graphql", { encoding: "utf-8" });
 
 export interface MyContext {
   user: AuthUserInterface | null;
@@ -17,6 +23,12 @@ export interface AuthUserInterface {
     name: string;
     roles: string[];
 }
+
+const resolvers: Resolvers = {
+  Query: queryResolvers,
+  Mutation: mutationResolvers,
+  ...fieldResolvers,
+};
 
 // Required logic for integrating with Express
 const app = express();
