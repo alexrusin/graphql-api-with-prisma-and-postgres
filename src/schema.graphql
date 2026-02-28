@@ -13,9 +13,18 @@ type User {
     author: User
   }
 
+  type PostSearchResult {
+    id: ID!
+    title: String!
+    content: String
+    published: Boolean!
+    rank: Float!
+  }
+
   type Query {
     feed: [Post!]!
     post(id: ID!): Post
+    searchPosts(query: String!): [PostSearchResult!]!
   }
 
   type Mutation {

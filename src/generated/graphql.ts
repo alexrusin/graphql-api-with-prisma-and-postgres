@@ -56,15 +56,30 @@ export type PostCreateWithoutAuthorInput = {
   title: Scalars['String']['input'];
 };
 
+export type PostSearchResult = {
+  __typename?: 'PostSearchResult';
+  content?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  published: Scalars['Boolean']['output'];
+  rank: Scalars['Float']['output'];
+  title: Scalars['String']['output'];
+};
+
 export type Query = {
   __typename?: 'Query';
   feed: Array<Post>;
   post?: Maybe<Post>;
+  searchPosts: Array<PostSearchResult>;
 };
 
 
 export type QueryPostArgs = {
   id: Scalars['ID']['input'];
+};
+
+
+export type QuerySearchPostsArgs = {
+  query: Scalars['String']['input'];
 };
 
 export type User = {
@@ -155,10 +170,12 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = {
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Post: ResolverTypeWrapper<Post>;
   PostCreateWithoutAuthorInput: PostCreateWithoutAuthorInput;
+  PostSearchResult: ResolverTypeWrapper<PostSearchResult>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
   User: ResolverTypeWrapper<User>;
@@ -168,10 +185,12 @@ export type ResolversTypes = {
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = {
   Boolean: Scalars['Boolean']['output'];
+  Float: Scalars['Float']['output'];
   ID: Scalars['ID']['output'];
   Mutation: Record<PropertyKey, never>;
   Post: Post;
   PostCreateWithoutAuthorInput: PostCreateWithoutAuthorInput;
+  PostSearchResult: PostSearchResult;
   Query: Record<PropertyKey, never>;
   String: Scalars['String']['output'];
   User: User;
@@ -192,9 +211,18 @@ export type PostResolvers<ContextType = MyContext, ParentType extends ResolversP
   title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 };
 
+export type PostSearchResultResolvers<ContextType = MyContext, ParentType extends ResolversParentTypes['PostSearchResult'] = ResolversParentTypes['PostSearchResult']> = {
+  content?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  id?: Resolver<ResolversTypes['ID'], ParentType, ContextType>;
+  published?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  rank?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  title?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+};
+
 export type QueryResolvers<ContextType = MyContext, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = {
   feed?: Resolver<Array<ResolversTypes['Post']>, ParentType, ContextType>;
   post?: Resolver<Maybe<ResolversTypes['Post']>, ParentType, ContextType, RequireFields<QueryPostArgs, 'id'>>;
+  searchPosts?: Resolver<Array<ResolversTypes['PostSearchResult']>, ParentType, ContextType, RequireFields<QuerySearchPostsArgs, 'query'>>;
 };
 
 export type UserResolvers<ContextType = MyContext, ParentType extends ResolversParentTypes['User'] = ResolversParentTypes['User']> = {
@@ -207,6 +235,7 @@ export type UserResolvers<ContextType = MyContext, ParentType extends ResolversP
 export type Resolvers<ContextType = MyContext> = {
   Mutation?: MutationResolvers<ContextType>;
   Post?: PostResolvers<ContextType>;
+  PostSearchResult?: PostSearchResultResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   User?: UserResolvers<ContextType>;
 };
